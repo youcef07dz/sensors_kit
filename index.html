@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SensorKit — Android Sensor &amp; Hardware Toolbox (ARM64 / ARMv7)</title>
+  <meta name="description" content="Download SensorKit APK for Android ARM64 (arm64-v8a) and ARMv7 (armeabi-v7a). 19 real native sensor & hardware tools. 100% offline. Bilingual EN / AR." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --surface: #121820;
+      --surface-elev: #19212c;
+      --surface-high: #212c3b;
+      --border: #263241;
+      --text: #eef3f8;
+      --text-sec: #94a3b8;
+      --text-muted: #64748b;
+      --cyan: #22d3ee;
+      --cyan-bg: rgba(34, 211, 238, 0.13);
+      --amber: #f59e0b;
+      --amber-bg: rgba(245, 158, 11, 0.13);
+      --emerald: #10b981;
+      --emerald-bg: rgba(16, 185, 129, 0.13);
+      --coral: #f43f5e;
+      --coral-bg: rgba(244, 63, 94, 0.13);
+      --indigo: #818cf8;
+      --indigo-bg: rgba(129, 140, 248, 0.13);
+      --shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      --header-bg: rgba(11, 15, 20, 0.78);
+    }
+
+    html[data-theme="light"] {
+      --bg: #f3f6fa;
+      --surface: #ffffff;
+      --surface-elev: #ebf0f6;
+      --surface-high: #e0e7f0;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --text-sec: #475569;
+      --text-muted: #64748b;
+      --cyan: #0891b2;
+      --cyan-bg: rgba(8, 145, 178, 0.12);
+      --amber: #b45309;
+      --amber-bg: rgba(180, 83, 9, 0.12);
+      --emerald: #047857;
+      --emerald-bg: rgba(4, 120, 87, 0.12);
+      --coral: #be123c;
+      --coral-bg: rgba(190, 18, 60, 0.12);
+      --indigo: #4338ca;
+      --indigo-bg: rgba(67, 56, 202, 0.12);
+      --shadow: 0 18px 40px rgba(15, 23, 42, 0.08);
+      --header-bg: rgba(243, 246, 250, 0.82);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+
+    html[dir="rtl"] body {
+      font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+    }
+
+    .display {
+      font-family: 'Space Grotesk', 'Cairo', system-ui, sans-serif;
+      letter-spacing: -0.02em;
+    }
+
+    html[dir="rtl"] .display {
+      font-family: 'Cairo', system-ui, sans-serif;
+      letter-spacing: 0;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+      direction: ltr;
+      unicode-bidi: isolate;
+    }
+
+    /* Ambient precision grid glow */
+    .bg-mesh {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background-image:
+        radial-gradient(circle at 15% 12%, rgba(34, 211, 238, 0.11), transparent 36%),
+        radial-gradient(circle at 86% 20%, rgba(129, 140, 248, 0.09), transparent 34%),
+        radial-gradient(circle at 50% 90%, rgba(245, 158, 11, 0.06), transparent 40%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.045) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.045) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: var(--header-bg);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 68px;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 700;
+      font-size: 1.15rem;
+    }
+
+    .brand svg {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: border-color 0.2s, transform 0.15s, background 0.2s;
+      font-family: inherit;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--cyan);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn.active {
+      background: var(--cyan-bg);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Hero */
+    .hero {
+      padding: 58px 0 36px;
+      display: grid;
+      grid-template-columns: 1.18fr 0.82fr;
+      gap: 36px;
+      align-items: center;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--cyan-bg);
+      border: 1px solid rgba(34, 211, 238, 0.32);
+      color: var(--cyan);
+      font-size: 0.78rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .pulse-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .hero h1 {
+      font-size: clamp(2.2rem, 4.6vw, 3.55rem);
+      line-height: 1.12;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .gradient-text {
+      background: linear-gradient(120deg, var(--cyan), var(--emerald));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero p.lead {
+      font-size: 1.06rem;
+      color: var(--text-sec);
+      max-width: 560px;
+      margin-bottom: 24px;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .stat-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 14px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.84rem;
+      color: var(--text-sec);
+    }
+
+    .stat-badge strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    /* Download Card */
+    .download-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .download-card::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--cyan), var(--amber), var(--emerald));
+    }
+
+    .dl-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+      gap: 12px;
+    }
+
+    .dl-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .ver-pill {
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: var(--emerald-bg);
+      color: var(--emerald);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+    }
+
+    .dl-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border-radius: 15px;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface-elev);
+      color: var(--text);
+      margin-bottom: 11px;
+      transition: transform 0.16s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .dl-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--cyan);
+    }
+
+    .dl-btn.primary {
+      background: linear-gradient(135deg, #06b6d4, #0ea5e9);
+      color: #041920;
+      border-color: transparent;
+      font-weight: 700;
+    }
+
+    .dl-btn.primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .dl-btn.primary .dl-sub,
+    .dl-btn.primary .dl-meta {
+      color: rgba(4, 25, 32, 0.8);
+    }
+
+    .dl-btn-left {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      text-align: start;
+    }
+
+    .dl-label {
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .rec-tag {
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      padding: 2px 7px;
+      border-radius: 99px;
+      background: rgba(4, 25, 32, 0.16);
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .dl-sub {
+      font-size: 0.78rem;
+      color: var(--text-sec);
+    }
+
+    .dl-meta {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dl-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      color: var(--text-sec);
+    }
+
+    .dl-footer a {
+      color: var(--cyan);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .dl-footer a:hover {
+      text-decoration: underline;
+    }
+
+    .detect-note {
+      font-size: 0.76rem;
+      color: var(--amber);
+      margin-bottom: 12px;
+      min-height: 1.2em;
+    }
+
+    /* Sections */
+    section {
+      padding: 40px 0;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .section-head h2 {
+      font-size: clamp(1.5rem, 3vw, 2.05rem);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .section-head p {
+      color: var(--text-sec);
+      font-size: 0.94rem;
+    }
+
+    /* Filter Chips */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .chip {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-sec);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      font-family: inherit;
+    }
+
+    .chip:hover {
+      color: var(--text);
+      border-color: var(--cyan);
+    }
+
+    .chip.active {
+      background: var(--cyan-bg);
+      color: var(--cyan);
+      border-color: var(--cyan);
+    }
+
+    /* Tool Grid */
+    .tool-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+      gap: 14px;
+    }
+
+    .tool-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.18s ease, border-color 0.2s ease;
+    }
+
+    .tool-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--accent, var(--cyan));
+    }
+
+    .tool-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tool-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      background: var(--accent-bg, var(--cyan-bg));
+      color: var(--accent, var(--cyan));
+    }
+
+    .tool-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: var(--accent-bg, var(--cyan-bg));
+      color: var(--accent, var(--cyan));
+      letter-spacing: 0.04em;
+    }
+
+    .tool-card h3 {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .tool-card p {
+      font-size: 0.84rem;
+      color: var(--text-sec);
+      line-height: 1.48;
+    }
+
+    /* Highlights / Privacy / Install */
+    .triple-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .info-card .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--cyan-bg);
+      color: var(--cyan);
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .info-card h3 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .info-card p {
+      color: var(--text-sec);
+      font-size: 0.88rem;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      margin-top: 30px;
+      padding: 28px 0 42px;
+      color: var(--text-sec);
+      font-size: 0.84rem;
+    }
+
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      color: var(--text-sec);
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--cyan);
+    }
+
+    /* Responsive */
+    @media (max-width: 900px) {
+      .hero {
+        grid-template-columns: 1fr;
+        padding-top: 38px;
+      }
+      .triple-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .nav {
+        height: auto;
+        padding: 12px 0;
+        flex-wrap: wrap;
+      }
+      .download-card {
+        padding: 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh" aria-hidden="true"></div>
+
+  <header>
+    <div class="container nav">
+      <a href="#" class="brand display">
+        <!-- Inline precision reticle emblem matching SensorKit adaptive launcher icon -->
+        <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+          <rect width="64" height="64" rx="16" fill="#0F172A" />
+          <path d="M32 10A22 22 0 0 0 32 54" stroke="#22D3EE" stroke-width="3.6" stroke-linecap="round" />
+          <path d="M32 10A22 22 0 0 1 32 54" stroke="#F59E0B" stroke-width="3.6" stroke-linecap="round" />
+          <polygon points="32,16 28.5,32 32,48 35.5,32" fill="#22D3EE" opacity="0.88" />
+          <polygon points="44,20 30,30 20,44 34,34" fill="#F59E0B" />
+          <circle cx="32" cy="32" r="4.2" fill="#0F172A" stroke="#22D3EE" stroke-width="2" />
+        </svg>
+        <span>SensorKit</span>
+      </a>
+      <div class="nav-actions">
+        <a href="#tools" class="pill-btn" data-i18n="navTools">Tools</a>
+        <a href="#install" class="pill-btn" data-i18n="navInstall">Install</a>
+        <button id="themeToggle" class="pill-btn" type="button" aria-label="Toggle theme">☀</button>
+        <button id="langToggle" class="pill-btn active" type="button">العربية</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero + Direct Download Card -->
+    <section class="hero">
+      <div>
+        <div class="status-chip">
+          <span class="pulse-dot"></span>
+          <span data-i18n="heroChip">ARM64 / ARMv7 · 100% Offline · Native Sensors</span>
+        </div>
+        <h1 class="display">
+          <span data-i18n="heroTitleA">Every sensor &amp; tool</span><br />
+          <span class="gradient-text" data-i18n="heroTitleB">in one precision kit.</span>
+        </h1>
+        <p class="lead" data-i18n="heroLead">
+          A modern Android hardware toolbox powered by real device sensors. Compass, spirit level, sound meter, lux meter, metal detector, gyroscope, barometer, GPS speedometer, tone generator, and ARM64 system diagnostics—all with zero ads and zero tracking.
+        </p>
+
+        <div class="hero-stats">
+          <div class="stat-badge"><strong class="mono">19</strong> <span data-i18n="statTools">Real Tools</span></div>
+          <div class="stat-badge"><strong class="mono">API 24–37</strong> <span data-i18n="statAndroid">Android 7.0+</span></div>
+          <div class="stat-badge"><strong class="mono">0</strong> <span data-i18n="statAds">Ads / Trackers</span></div>
+          <div class="stat-badge"><strong class="mono">EN / AR</strong> <span data-i18n="statLang">RTL Ready</span></div>
+        </div>
+      </div>
+
+      <aside class="download-card" id="download">
+        <div class="dl-header">
+          <div>
+            <div class="dl-title display" data-i18n="dlTitle">Direct APK Download</div>
+            <div style="font-size:0.78rem; color:var(--text-sec);" id="releaseDate" data-i18n="dlSubDefault">Latest GitHub Release</div>
+          </div>
+          <span class="ver-pill mono" id="releaseTag">LATEST</span>
+        </div>
+
+        <div class="detect-note" id="detectNote"></div>
+
+        <a id="arm64Link" href="#" class="dl-btn primary" rel="noopener">
+          <div class="dl-btn-left">
+            <span class="dl-label">
+              <span class="mono">arm64-v8a</span>
+              <span class="rec-tag" data-i18n="dlRecommended">Recommended</span>
+            </span>
+            <span class="dl-sub" data-i18n="dlArm64Desc">Modern 64-bit ARMv8-A phones &amp; tablets</span>
+          </div>
+          <span class="dl-meta mono" id="arm64Size">APK ↓</span>
+        </a>
+
+        <a id="armv7Link" href="#" class="dl-btn" rel="noopener">
+          <div class="dl-btn-left">
+            <span class="dl-label"><span class="mono">armeabi-v7a</span></span>
+            <span class="dl-sub" data-i18n="dlArmv7Desc">Older 32-bit ARM Android devices</span>
+          </div>
+          <span class="dl-meta mono" id="armv7Size">APK ↓</span>
+        </a>
+
+        <a id="universalLink" href="#" class="dl-btn" rel="noopener" style="display:none;">
+          <div class="dl-btn-left">
+            <span class="dl-label"><span data-i18n="dlUnivLabel">Universal APK</span></span>
+            <span class="dl-sub" data-i18n="dlUnivDesc">Combined ARM64 + ARMv7 package</span>
+          </div>
+          <span class="dl-meta mono" id="universalSize">APK ↓</span>
+        </a>
+
+        <div class="dl-footer">
+          <a id="checksumLink" href="#" rel="noopener">SHA256SUMS.txt</a>
+          <a id="allReleasesLink" href="#" rel="noopener" data-i18n="dlAllReleases">All Releases →</a>
+        </div>
+      </aside>
+    </section>
+
+    <!-- Tools Catalog -->
+    <section id="tools">
+      <div class="section-head">
+        <div>
+          <h2 class="display" data-i18n="toolsTitle">19 Precision Instruments</h2>
+          <p data-i18n="toolsSubtitle">Powered directly by your Android hardware sensors, audio engine, GNSS, and camera flash.</p>
+        </div>
+      </div>
+
+      <div class="filters" id="categoryFilters"></div>
+      <div class="tool-grid" id="toolGrid"></div>
+    </section>
+
+    <!-- Install Guide -->
+    <section id="install">
+      <div class="section-head">
+        <div>
+          <h2 class="display" data-i18n="installTitle">Quick Install Guide</h2>
+          <p data-i18n="installSubtitle">Pick the APK matching your phone architecture and install directly—no store required.</p>
+        </div>
+      </div>
+      <div class="triple-grid">
+        <div class="info-card">
+          <div class="step-num mono">1</div>
+          <h3 data-i18n="step1Title">Choose your APK</h3>
+          <p data-i18n="step1Desc">Select arm64-v8a for almost all modern Android phones (2017+). Choose armeabi-v7a only for older 32-bit hardware.</p>
+        </div>
+        <div class="info-card">
+          <div class="step-num mono">2</div>
+          <h3 data-i18n="step2Title">Allow installation</h3>
+          <p data-i18n="step2Desc">Open the downloaded APK and tap Install. If prompted, allow “Install unknown apps” for your browser or file manager.</p>
+        </div>
+        <div class="info-card">
+          <div class="step-num mono">3</div>
+          <h3 data-i18n="step3Title">100% Offline Privacy</h3>
+          <p data-i18n="step3Desc">SensorKit has no INTERNET permission. Microphone, GPS, and step permissions are only asked when opening those specific tools.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Privacy & Architecture -->
+    <section id="specs">
+      <div class="section-head">
+        <div>
+          <h2 class="display" data-i18n="specsTitle">Built for ARM64 &amp; Real Hardware</h2>
+          <p data-i18n="specsSubtitle">Clean Jetpack Compose UI with OLED Dark &amp; Light modes, Metric/Imperial units, and DataStore preferences.</p>
+        </div>
+      </div>
+      <div class="triple-grid">
+        <div class="info-card">
+          <div class="step-num" style="background:var(--emerald-bg); color:var(--emerald);">⚡</div>
+          <h3 data-i18n="spec1Title">Zero Mock Data</h3>
+          <p data-i18n="spec1Desc">Every reading comes straight from Android SensorManager, AudioRecord, AudioTrack, Camera2, BatteryManager, and LocationManager.</p>
+        </div>
+        <div class="info-card">
+          <div class="step-num" style="background:var(--amber-bg); color:var(--amber);">🔒</div>
+          <h3 data-i18n="spec2Title">Offline by Design</h3>
+          <p data-i18n="spec2Desc">No accounts, no cloud tracking, no analytics SDKs, and no advertisements. Your sensor readings never leave your device.</p>
+        </div>
+        <div class="info-card">
+          <div class="step-num" style="background:var(--indigo-bg); color:var(--indigo);">🛠</div>
+          <h3 data-i18n="spec3Title">Open Release Pipeline</h3>
+          <p data-i18n="spec3Desc">Signed split APKs are built via GitHub Actions workflow_dispatch with SHA-256 checksums published to Releases.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div>
+        <strong class="display" style="color:var(--text);">SensorKit</strong> ·
+        <span data-i18n="footerCopy">Android Sensor &amp; Hardware Toolbox (ARMv8 / ARMv7)</span>
+      </div>
+      <div class="footer-links">
+        <a id="repoLink" href="#" rel="noopener">GitHub</a>
+        <a id="releasesFooterLink" href="#" rel="noopener" data-i18n="footerReleases">Releases</a>
+        <a href="#download" data-i18n="footerDownload">Download APK</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Optional fallback repository slug if NOT hosted on GitHub Pages (e.g. local preview)
+    const CONFIG = {
+      githubOwner: "YOUR_USERNAME",
+      githubRepo: "YOUR_REPO",
+    };
+
+    function detectGitHubRepo() {
+      const host = window.location.hostname;
+      if (host.endsWith(".github.io")) {
+        const owner = host.split(".")[0];
+        const pathParts = window.location.pathname.split("/").filter(Boolean);
+        const repo = pathParts.length > 0 ? pathParts[0] : `${owner}.github.io`;
+        return { owner, repo, detected: true };
+      }
+      return { owner: CONFIG.githubOwner, repo: CONFIG.githubRepo, detected: false };
+    }
+
+    const I18N = {
+      en: {
+        navTools: "Tools",
+        navInstall: "Install",
+        heroChip: "ARM64 / ARMv7 · 100% Offline · Native Sensors",
+        heroTitleA: "Every sensor & tool",
+        heroTitleB: "in one precision kit.",
+        heroLead: "A modern Android hardware toolbox powered by real device sensors. Compass, spirit level, sound meter, lux meter, metal detector, gyroscope, barometer, GPS speedometer, tone generator, and ARM64 system diagnostics—all with zero ads and zero tracking.",
+        statTools: "Real Tools",
+        statAndroid: "Android 7.0+",
+        statAds: "Ads / Trackers",
+        statLang: "RTL Ready",
+        dlTitle: "Direct APK Download",
+        dlSubDefault: "Latest GitHub Release",
+        dlRecommended: "Recommended",
+        dlArm64Desc: "Modern 64-bit ARMv8-A phones & tablets",
+        dlArmv7Desc: "Older 32-bit ARM Android devices",
+        dlUnivLabel: "Universal APK",
+        dlUnivDesc: "Combined ARM64 + ARMv7 package",
+        dlAllReleases: "All Releases →",
+        dlDetectMobile: "Android device detected — arm64-v8a fits most modern phones.",
+        dlNoReleaseYet: "Open Releases to trigger or download the latest build.",
+        toolsTitle: "19 Precision Instruments",
+        toolsSubtitle: "Powered directly by your Android hardware sensors, audio engine, GNSS, and camera flash.",
+        installTitle: "Quick Install Guide",
+        installSubtitle: "Pick the APK matching your phone architecture and install directly—no store required.",
+        step1Title: "Choose your APK",
+        step1Desc: "Select arm64-v8a for almost all modern Android phones (2017+). Choose armeabi-v7a only for older 32-bit hardware.",
+        step2Title: "Allow installation",
+        step2Desc: "Open the downloaded APK and tap Install. If prompted, allow “Install unknown apps” for your browser or file manager.",
+        step3Title: "100% Offline Privacy",
+        step3Desc: "SensorKit has no INTERNET permission. Microphone, GPS, and step permissions are only asked when opening those specific tools.",
+        specsTitle: "Built for ARM64 & Real Hardware",
+        specsSubtitle: "Clean Jetpack Compose UI with OLED Dark & Light modes, Metric/Imperial units, and DataStore preferences.",
+        spec1Title: "Zero Mock Data",
+        spec1Desc: "Every reading comes straight from Android SensorManager, AudioRecord, AudioTrack, Camera2, BatteryManager, and LocationManager.",
+        spec2Title: "Offline by Design",
+        spec2Desc: "No accounts, no cloud tracking, no analytics SDKs, and no advertisements. Your sensor readings never leave your device.",
+        spec3Title: "Open Release Pipeline",
+        spec3Desc: "Signed split APKs are built via GitHub Actions workflow_dispatch with SHA-256 checksums published to Releases.",
+        footerCopy: "Android Sensor & Hardware Toolbox (ARMv8 / ARMv7)",
+        footerReleases: "Releases",
+        footerDownload: "Download APK",
+        cats: {
+          all: "All (19)",
+          orientation: "Orientation",
+          optics: "Light & Sound",
+          motion: "Motion & Field",
+          env: "Environment",
+          utils: "Utilities",
+        },
+        releasedPrefix: "Released ",
+      },
+      ar: {
+        navTools: "الأدوات",
+        navInstall: "التثبيت",
+        heroChip: "ARM64 / ARMv7 · بدون إنترنت · مستشعرات حقيقية",
+        heroTitleA: "كل مستشعرات وأدوات هاتفك",
+        heroTitleB: "في حقيبة دقيقة واحدة.",
+        heroLead: "صندوق أدوات أندرويد حديث يعتمد على مستشعرات وعتاد الجهاز الحقيقية. بوصلة، ميزان ماء، مقياس صوت ديسيبل، مقياس إضاءة، كاشف معادن، جيروسكوب، بارومتر، عداد سرعة GPS، مولد نغمات، وتشخيص ARM64 — بدون إعلانات أو تتبع.",
+        statTools: "أداة حقيقية",
+        statAndroid: "أندرويد 7.0+",
+        statAds: "إعلانات أو تتبع",
+        statLang: "دعم العربية RTL",
+        dlTitle: "تحميل مباشر لملف APK",
+        dlSubDefault: "أحدث إصدار على GitHub",
+        dlRecommended: "موصى به",
+        dlArm64Desc: "للهواتف والأجهزة اللوحية الحديثة 64 بت (ARMv8-A)",
+        dlArmv7Desc: "لأجهزة أندرويد الأقدم 32 بت (ARMv7-A)",
+        dlUnivLabel: "النسخة الشاملة (Universal)",
+        dlUnivDesc: "حزمة واحدة تدعم ARM64 و ARMv7 معاً",
+        dlAllReleases: "جميع الإصدارات ←",
+        dlDetectMobile: "تم اكتشاف جهاز أندرويد — نسخة arm64-v8a مناسبة لمعظم الهواتف الحديثة.",
+        dlNoReleaseYet: "افتح صفحة الإصدارات لتشغيل البناء أو تنزيل أحدث نسخة.",
+        toolsTitle: "19 أداة قياس دقيقة",
+        toolsSubtitle: "تعمل مباشرة عبر مستشعرات العتاد والصوت ونظام تحديد المواقع وفلاش الكاميرا.",
+        installTitle: "دليل التثبيت السريع",
+        installSubtitle: "اختر ملف APK المناسب لمعمارية جهازك وثبّته مباشرة دون الحاجة لمتجر.",
+        step1Title: "اختر النسخة المناسبة",
+        step1Desc: "اختر arm64-v8a لمعظم الهواتف الحديثة (2017 وما بعد). اختر armeabi-v7a فقط للأجهزة الأقدم 32 بت.",
+        step2Title: "اسمح بالتثبيت",
+        step2Desc: "افتح ملف APK الذي تم تحميله واضغط تثبيت. عند الطلب فعّل السماح بالتثبيت من المتصفح أو مدير الملفات.",
+        step3Title: "خصوصية كاملة بدون إنترنت",
+        step3Desc: "لا يطلب التطبيق إذن الإنترنت. أذونات الميكروفون أو GPS أو عداد الخطوات تُطلب فقط عند فتح تلك الأدوات.",
+        specsTitle: "مصمم لمعمارية ARM64 والعتاد الحقيقي",
+        specsSubtitle: "واجهة Jetpack Compose أنيقة مع الوضع الداكن OLED والفاتح، والوحدات المترية والإمبريالية.",
+        spec1Title: "بدون بيانات وهمية",
+        spec1Desc: "كل قراءة تأتي مباشرة من SensorManager و AudioRecord و AudioTrack و Camera2 و BatteryManager و LocationManager.",
+        spec2Title: "يعمل أوفلاين بالكامل",
+        spec2Desc: "لا حسابات، لا تتبع سحابي، لا تحليلات، ولا إعلانات. قراءات مستشعراتك لا تغادر جهازك أبداً.",
+        spec3Title: "بناء تلقائي مفتوح",
+        spec3Desc: "يتم بناء ملفات APK موقّعة عبر GitHub Actions مع بصمات التحقق SHA-256 في صفحة الإصدارات.",
+        footerCopy: "مجموعة أدوات ومستشعرات أندرويد (ARMv8 / ARMv7)",
+        footerReleases: "الإصدارات",
+        footerDownload: "تحميل APK",
+        cats: {
+          all: "الكل (19)",
+          orientation: "التوجيه والمستوى",
+          optics: "الضوء والصوت",
+          motion: "الحركة والمجال",
+          env: "البيئة والموقع",
+          utils: "أدوات وتشخيص",
+        },
+        releasedPrefix: "تاريخ الإصدار ",
+      },
+    };
+
+    const TOOLS = [
+      { cat: "orientation", icon: "🧭", badge: "MAG + ROT", accent: "cyan", en: ["Compass", "True azimuth, cardinal direction, target bearing lock & tilt."], ar: ["البوصلة", "اتجاه دقيق بالدرجات، قفل زاوية الهدف، وعرض الميل والمجال المغناطيسي."] },
+      { cat: "orientation", icon: "⚖", badge: "ACCEL", accent: "emerald", en: ["Bubble Level", "2D bullseye & dual X/Y spirit vials with zero calibration & haptic lock."], ar: ["ميزان الماء", "ميزان دائري ثنائي الأبعاد ومؤشري X/Y مع معايرة صفرية واهتزاز عند التوازن."] },
+      { cat: "orientation", icon: "📐", badge: "ANGLE", accent: "amber", en: ["Protractor", "Slope angle arc, percent grade conversion & hold reading mode."], ar: ["المنقلة", "قياس زاوية الميل ونسبة الانحدار مع زر تثبيت القراءة."] },
+
+      { cat: "optics", icon: "🔦", badge: "LED + SCR", accent: "amber", en: ["Torch & Strobe", "LED flashlight, intensity slider, variable strobe, SOS & screen light."], ar: ["الكشاف والوميض", "إضاءة LED، شدة السطوع، وميض متغير، نداء SOS، وإضاءة الشاشة."] },
+      { cat: "optics", icon: "🎙", badge: "AUDIO", accent: "coral", en: ["Sound Meter", "Real-time dB SPL gauge, waveform history, Min/Avg/Peak & mic offset."], ar: ["مقياس الصوت", "قياس شدة الصوت بالديسيبل مع رسم بياني وإحصائيات ومعايرة الميكروفون."] },
+      { cat: "optics", icon: "☀", badge: "LIGHT", accent: "amber", en: ["Lux Meter", "Ambient illuminance in lux/fc, lighting zone guide & sparkline."], ar: ["مقياس الإضاءة", "قياس شدة الإضاءة بوحدة Lux/fc مع تصنيف بيئة الإضاءة ورسم حي."] },
+      { cat: "optics", icon: "〰", badge: "PCM", accent: "indigo", en: ["Tone Generator", "Sine, Square, Triangle & Sawtooth synth from 40 Hz to 12 kHz."], ar: ["مولد النغمات", "توليد موجات صوتية (Sine/Square/Triangle/Saw) من 40Hz إلى 12kHz."] },
+
+      { cat: "motion", icon: "🧲", badge: "µT FIELD", accent: "coral", en: ["Metal Detector", "3-axis µT magnetometer, baseline zeroing & spike haptic alerts."], ar: ["كاشف المعادن", "قياس المجال المغناطيسي (µT) مع تصفير الخلفية وتنبيه عند الاقتراب."] },
+      { cat: "motion", icon: "📈", badge: "m/s²", accent: "cyan", en: ["G-Force Meter", "3-axis acceleration chart, magnitude in G & peak capture."], ar: ["مقياس التسارع", "رسم بياني للمحاور الثلاثة، قياس قوة الجاذبية G وتسجيل الذروة."] },
+      { cat: "motion", icon: "◎", badge: "RAD/S", accent: "indigo", en: ["Gyroscope", "Rotating gimbal ring visual, angular velocity traces & peaks."], ar: ["الجيروسكوب", "حلقة توازن متحركة لقياس سرعة الدوران الزاوي (rad/s)."] },
+      { cat: "motion", icon: "∿", badge: "TREMOR", accent: "coral", en: ["Seismometer", "Continuous vibration scope, adjustable gain & peak shock meter."], ar: ["مقياس الاهتزاز", "راسم اهتزازات وزلازل مستمر مع ضبط الحساسية والتقاط الصدمات."] },
+
+      { cat: "env", icon: "🌬", badge: "hPa", accent: "cyan", en: ["Barometer", "Pressure in hPa/inHg/PSI, barometric altitude & QNH reference."], ar: ["البارومتر", "قياس الضغط الجوي وحساب الارتفاع مع ضبط مرجع مستوى البحر."] },
+      { cat: "env", icon: "📍", badge: "GNSS", accent: "emerald", en: ["GPS Speed", "Live speed (km/h or mph), altitude, heading, accuracy & coordinates."], ar: ["عداد سرعة GPS", "السرعة الحقيقية، الارتفاع، الدقة، الاتجاه ونسخ الإحداثيات."] },
+      { cat: "env", icon: "🚶", badge: "PROX+STEP", accent: "emerald", en: ["Prox & Steps", "Wave proximity trigger counter & low-power hardware pedometer."], ar: ["القرب والخطوات", "مستشعر التقارب مع عداد التلويح وعداد الخطوات المدمج."] },
+
+      { cat: "utils", icon: "📏", badge: "DPI", accent: "cyan", en: ["Ruler & Units", "True-scale cm/inch screen ruler & 5-category unit converter."], ar: ["المسطرة والمحول", "مسطرة فعلية بالسنتيمتر والبوصة ومحول وحدات شامل."] },
+      { cat: "utils", icon: "⏱", badge: "CLOCK", accent: "amber", en: ["Timer & BPM", "Lap split stopwatch & haptic metronome with tap-tempo."], ar: ["المؤقت والـ BPM", "ساعة إيقاف مع تسجيل اللفات وميترونوم نبضات مع تحديد الإيقاع."] },
+      { cat: "utils", icon: "🎨", badge: "RGB", accent: "indigo", en: ["Screen Test", "Dead-pixel OLED color sweeps & live RGB hex color mixer."], ar: ["فحص الشاشة", "اختبار البكسلات الميتة وتجانس الشاشة مع مازج ألوان RGB."] },
+      { cat: "utils", icon: "📳", badge: "VIBE", accent: "emerald", en: ["Haptic Lab", "Custom duration/amplitude pulses & diagnostic vibration patterns."], ar: ["مختبر الاهتزاز", "اختبار محرك الاهتزاز بنبضات وأنماط تشخيصية مخصصة."] },
+      { cat: "utils", icon: "⚙", badge: "ARMv8", accent: "cyan", en: ["ARM64 Specs", "SoC, ABIs, CPU cores, OS, RAM, storage, battery & sensor inventory."], ar: ["مواصفات ARM64", "تفاصيل المعالج، المعمارية، الذاكرة، البطارية، وقائمة المستشعرات."] },
+    ];
+
+    let currentLang = localStorage.getItem("sensorkit_lang") || (navigator.language?.startsWith("ar") ? "ar" : "en");
+    let currentCat = "all";
+
+    function formatBytes(bytes) {
+      if (!bytes) return "APK ↓";
+      return `${(bytes / (1024 * 1024)).toFixed(1)} MB ↓`;
+    }
+
+    function renderFilters() {
+      const container = document.getElementById("categoryFilters");
+      const cats = I18N[currentLang].cats;
+      container.innerHTML = Object.entries(cats).map(([key, label]) => `
+        <button class="chip ${currentCat === key ? "active" : ""}" data-cat="${key}" type="button">${label}</button>
+      `).join("");
+      container.querySelectorAll(".chip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          currentCat = btn.dataset.cat;
+          renderFilters();
+          renderTools();
+        });
+      });
+    }
+
+    function renderTools() {
+      const grid = document.getElementById("toolGrid");
+      const list = currentCat === "all" ? TOOLS : TOOLS.filter(t => t.cat === currentCat);
+      grid.innerHTML = list.map(t => {
+        const [title, desc] = t[currentLang];
+        return `
+          <article class="tool-card" style="--accent: var(--${t.accent}); --accent-bg: var(--${t.accent}-bg);">
+            <div class="tool-top">
+              <div class="tool-icon" aria-hidden="true">${t.icon}</div>
+              <span class="tool-badge mono">${t.badge}</span>
+            </div>
+            <h3>${title}</h3>
+            <p>${desc}</p>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      localStorage.setItem("sensorkit_lang", lang);
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+
+      const dict = I18N[lang];
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.getAttribute("data-i18n");
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.getElementById("langToggle").textContent = lang === "en" ? "العربية" : "English";
+
+      const isAndroid = /Android/i.test(navigator.userAgent);
+      document.getElementById("detectNote").textContent = isAndroid ? dict.dlDetectMobile : "";
+
+      renderFilters();
+      renderTools();
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem("sensorkit_theme", theme);
+      document.getElementById("themeToggle").textContent = theme === "dark" ? "☀" : "☾";
+    }
+
+    async function hydrateDownloads() {
+      const { owner, repo, detected } = detectGitHubRepo();
+      const releasesUrl = `https://github.com/${owner}/${repo}/releases`;
+      const latestUrl = `${releasesUrl}/latest`;
+      const repoUrl = `https://github.com/${owner}/${repo}`;
+
+      document.getElementById("repoLink").href = repoUrl;
+      document.getElementById("releasesFooterLink").href = releasesUrl;
+      document.getElementById("allReleasesLink").href = releasesUrl;
+      document.getElementById("arm64Link").href = latestUrl;
+      document.getElementById("armv7Link").href = latestUrl;
+      document.getElementById("universalLink").href = latestUrl;
+      document.getElementById("checksumLink").href = latestUrl;
+
+      if (!detected && owner === "YOUR_USERNAME") {
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${owner}/${repo}/releases/latest`);
+        if (!res.ok) throw new Error("No release found");
+        const data = await res.json();
+
+        if (data.tag_name) {
+          document.getElementById("releaseTag").textContent = data.tag_name;
+        }
+        if (data.published_at) {
+          const d = new Date(data.published_at);
+          document.getElementById("releaseDate").textContent =
+            I18N[currentLang].releasedPrefix + d.toLocaleDateString(currentLang === "ar" ? "ar-EG" : "en-US", { year: "numeric", month: "short", day: "numeric" });
+        }
+
+        const assets = data.assets || [];
+        const arm64 = assets.find(a => /arm64-v8a.*\.apk$/i.test(a.name));
+        const armv7 = assets.find(a => /armeabi-v7a.*\.apk$/i.test(a.name));
+        const univ = assets.find(a => /universal.*\.apk$/i.test(a.name));
+        const sums = assets.find(a => /SHA256SUMS\.txt$/i.test(a.name));
+
+        if (arm64) {
+          document.getElementById("arm64Link").href = arm64.browser_download_url;
+          document.getElementById("arm64Size").textContent = formatBytes(arm64.size);
+        }
+        if (armv7) {
+          document.getElementById("armv7Link").href = armv7.browser_download_url;
+          document.getElementById("armv7Size").textContent = formatBytes(armv7.size);
+        }
+        if (univ) {
+          const univEl = document.getElementById("universalLink");
+          univEl.style.display = "flex";
+          univEl.href = univ.browser_download_url;
+          document.getElementById("universalSize").textContent = formatBytes(univ.size);
+        }
+        if (sums) {
+          document.getElementById("checksumLink").href = sums.browser_download_url;
+        }
+      } catch (_err) {
+        const noteEl = document.getElementById("detectNote");
+        if (!noteEl.textContent) {
+          noteEl.textContent = I18N[currentLang].dlNoReleaseYet;
+        }
+      }
+    }
+
+    // Init
+    const savedTheme = localStorage.getItem("sensorkit_theme") || "dark";
+    applyTheme(savedTheme);
+    applyLanguage(currentLang);
+    hydrateDownloads();
+
+    document.getElementById("themeToggle").addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      applyTheme(next);
+    });
+
+    document.getElementById("langToggle").addEventListener("click", () => {
+      applyLanguage(currentLang === "en" ? "ar" : "en");
+    });
+  </script>
+</body>
+</html>
