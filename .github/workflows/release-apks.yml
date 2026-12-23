@@ -1,0 +1,238 @@
+name: Build & Release APKs (ARM64 / ARMv7)
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "Git tag for the GitHub Release (leave empty to auto-generate, e.g. v1.0-build.1)"
+        required: false
+        type: string
+        default: ""
+      release_title:
+        description: "Custom release title (optional)"
+        required: false
+        type: string
+        default: ""
+      release_notes:
+        description: "Extra release notes (optional)"
+        required: false
+        type: string
+        default: ""
+      include_universal:
+        description: "Also build a universal APK alongside arm64-v8a and armeabi-v7a"
+        required: false
+        type: boolean
+        default: false
+      create_release:
+        description: "Publish a GitHub Release with downloadable APKs"
+        required: false
+        type: boolean
+        default: true
+      prerelease:
+        description: "Mark the GitHub Release as a pre-release"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-and-release:
+    name: Build arm64-v8a & armeabi-v7a Release APKs
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Resolve version & release tag
+        id: meta
+        shell: bash
+        env:
+          INPUT_TAG: ${{ inputs.release_tag }}
+          INPUT_TITLE: ${{ inputs.release_title }}
+        run: |
+          VERSION_NAME=$(grep -oP 'versionName\s*=\s*"\K[^"]+' app/build.gradle.kts | head -n1)
+          if [ -z "$VERSION_NAME" ]; then
+            VERSION_NAME="1.0"
+          fi
+
+          if [ -n "$INPUT_TAG" ]; then
+            TAG="$INPUT_TAG"
+          else
+            TAG="v${VERSION_NAME}-build.${GITHUB_RUN_NUMBER}"
+          fi
+
+          if [ -n "$INPUT_TITLE" ]; then
+            TITLE="$INPUT_TITLE"
+          else
+            TITLE="SensorKit ${TAG}"
+          fi
+
+          echo "version_name=${VERSION_NAME}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "title=${TITLE}" >> "$GITHUB_OUTPUT"
+          echo "Resolved release tag: ${TAG} (versionName=${VERSION_NAME})"
+
+      - name: Configure release signing keystore
+        id: signing
+        shell: bash
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          KEYSTORE_FILE="${RUNNER_TEMP}/my-upload-key.jks"
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$STORE_PASSWORD" ] && [ -n "$KEY_PASSWORD" ]; then
+            echo "$KEYSTORE_BASE64" | base64 --decode > "$KEYSTORE_FILE"
+            echo "KEYSTORE_PATH=${KEYSTORE_FILE}" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=${STORE_PASSWORD}" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=${KEY_PASSWORD}" >> "$GITHUB_ENV"
+            echo "using_temp_key=false" >> "$GITHUB_OUTPUT"
+            echo "Using repository release signing keystore."
+          else
+            TEMP_PASS="$(openssl rand -hex 16)"
+            echo "::add-mask::${TEMP_PASS}"
+            echo "::warning::KEYSTORE_BASE64 / STORE_PASSWORD / KEY_PASSWORD secrets are not configured. Generating a temporary signing keystore so the release APKs are installable. Add those secrets for consistent app updates."
+            keytool -genkeypair -v \
+              -keystore "$KEYSTORE_FILE" \
+              -storetype JKS \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -alias upload \
+              -storepass "$TEMP_PASS" \
+              -keypass "$TEMP_PASS" \
+              -dname "CN=SensorKit, OU=Release, O=SensorKit, C=US"
+            echo "KEYSTORE_PATH=${KEYSTORE_FILE}" >> "$GITHUB_ENV"
+            echo "STORE_PASSWORD=${TEMP_PASS}" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=${TEMP_PASS}" >> "$GITHUB_ENV"
+            echo "using_temp_key=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Build release APKs (arm64-v8a & armeabi-v7a)
+        env:
+          INCLUDE_UNIVERSAL: ${{ inputs.include_universal }}
+        run: |
+          ./gradlew :app:assembleRelease \
+            -PenableAbiSplits=true \
+            -PincludeUniversalApk="${INCLUDE_UNIVERSAL}" \
+            --no-daemon
+
+      - name: Collect & rename APK assets with SHA-256 checksums
+        id: assets
+        shell: bash
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+        run: |
+          OUT_DIR="${RUNNER_TEMP}/release-apks"
+          APK_DIR="app/build/outputs/apk/release"
+          mkdir -p "$OUT_DIR"
+
+          echo "Built APK outputs:"
+          ls -lh "$APK_DIR"
+
+          ARM64_SRC=$(find "$APK_DIR" -maxdepth 1 -name "*arm64-v8a*release*.apk" | head -n1)
+          ARMV7_SRC=$(find "$APK_DIR" -maxdepth 1 -name "*armeabi-v7a*release*.apk" | head -n1)
+          UNIV_SRC=$(find "$APK_DIR" -maxdepth 1 -name "*universal*release*.apk" | head -n1)
+
+          if [ -z "$ARM64_SRC" ] || [ -z "$ARMV7_SRC" ]; then
+            echo "::error::Expected arm64-v8a and armeabi-v7a release APKs were not found in ${APK_DIR}."
+            exit 1
+          fi
+
+          cp "$ARM64_SRC" "${OUT_DIR}/SensorKit-${TAG}-arm64-v8a.apk"
+          cp "$ARMV7_SRC" "${OUT_DIR}/SensorKit-${TAG}-armeabi-v7a.apk"
+
+          if [ -n "$UNIV_SRC" ]; then
+            cp "$UNIV_SRC" "${OUT_DIR}/SensorKit-${TAG}-universal.apk"
+          fi
+
+          (cd "$OUT_DIR" && sha256sum *.apk > SHA256SUMS.txt)
+          echo "Prepared release assets:"
+          ls -lh "$OUT_DIR"
+          cat "${OUT_DIR}/SHA256SUMS.txt"
+
+          echo "out_dir=${OUT_DIR}" >> "$GITHUB_OUTPUT"
+
+      - name: Upload APK build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: sensorkit-apks-${{ steps.meta.outputs.tag }}
+          path: ${{ steps.assets.outputs.out_dir }}/*
+          retention-days: 30
+
+      - name: Generate release notes
+        if: ${{ inputs.create_release }}
+        id: notes
+        shell: bash
+        env:
+          TAG: ${{ steps.meta.outputs.tag }}
+          CUSTOM_NOTES: ${{ inputs.release_notes }}
+          USING_TEMP_KEY: ${{ steps.signing.outputs.using_temp_key }}
+          INCLUDE_UNIVERSAL: ${{ inputs.include_universal }}
+        run: |
+          NOTES_FILE="${RUNNER_TEMP}/release_notes.md"
+          {
+            echo "## Downloads"
+            echo ""
+            echo "| Architecture | File | Recommended For |"
+            echo "| --- | --- | --- |"
+            echo "| **ARM64 (ARMv8-A)** | \`SensorKit-${TAG}-arm64-v8a.apk\` | Modern 64-bit Android devices (most phones & tablets) |"
+            echo "| **ARMv7 (ARMv7-A)** | \`SensorKit-${TAG}-armeabi-v7a.apk\` | Older 32-bit Android devices |"
+            if [ "$INCLUDE_UNIVERSAL" = "true" ]; then
+              echo "| **Universal** | \`SensorKit-${TAG}-universal.apk\` | Works on both ARM64 & ARMv7 devices |"
+            fi
+            echo ""
+            echo "Verify file integrity using \`SHA256SUMS.txt\`."
+            if [ -n "$CUSTOM_NOTES" ]; then
+              echo ""
+              echo "## Notes"
+              echo ""
+              echo "$CUSTOM_NOTES"
+            fi
+            if [ "$USING_TEMP_KEY" = "true" ]; then
+              echo ""
+              echo "> **Signing notice:** This build used a temporary workflow keystore because \`KEYSTORE_BASE64\`, \`STORE_PASSWORD\`, and \`KEY_PASSWORD\` secrets were not set. Configure those repository secrets for consistent upgradeable releases."
+            fi
+          } > "$NOTES_FILE"
+          echo "file=${NOTES_FILE}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish GitHub Release
+        if: ${{ inputs.create_release }}
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.meta.outputs.tag }}
+          name: ${{ steps.meta.outputs.title }}
+          body_path: ${{ steps.notes.outputs.file }}
+          prerelease: ${{ inputs.prerelease }}
+          generate_release_notes: true
+          files: |
+            ${{ steps.assets.outputs.out_dir }}/*.apk
+            ${{ steps.assets.outputs.out_dir }}/SHA256SUMS.txt
+
+      - name: Clean up temporary keystore
+        if: always()
+        shell: bash
+        run: rm -f "${RUNNER_TEMP}/my-upload-key.jks"

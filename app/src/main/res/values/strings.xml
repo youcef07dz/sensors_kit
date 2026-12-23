@@ -1,0 +1,21 @@
+<resources>
+    <string name="app_name">SensorKit</string>
+    <string name="tab_tools">Tools</string>
+    <string name="tab_sensors">Sensors</string>
+    <string name="tab_device">Device</string>
+    <string name="search_tools_hint">Search sensors &amp; tools…</string>
+    <string name="sensor_unavailable">Not available on this device</string>
+    <string name="back">Back</string>
+    <string name="favorite_add">Pin to favorites</string>
+    <string name="favorite_remove">Remove from favorites</string>
+    <string name="reset">Reset</string>
+    <string name="calibrate">Zero</string>
+    <string name="hold">Hold</string>
+    <string name="resume">Live</string>
+    <string name="pause">Pause</string>
+    <string name="start">Start</string>
+    <string name="stop">Stop</string>
+    <string name="grant_permission">Grant Permission</string>
+    <string name="copy">Copy</string>
+    <string name="copied">Copied to clipboard</string>
+</resources>

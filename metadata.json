@@ -1,0 +1,6 @@
+{
+  "name": "SensorKit",
+  "description": "Precision Android sensor and hardware toolbox built for modern ARM64 devices with compass, level, sound meter, light meter, magnetometer, barometer, GPS, tone generator, and device diagnostics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
